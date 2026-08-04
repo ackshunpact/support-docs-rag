@@ -1,0 +1,35 @@
+.source-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.source-item {
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+}
+
+.source-title {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.source-section {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  margin: 0.25rem 0;
+}
+
+.source-snippet {
+  font-size: 0.92rem;
+  color: var(--color-ink-soft);
+  margin: 0;
+}

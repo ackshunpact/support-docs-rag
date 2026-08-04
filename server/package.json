@@ -1,0 +1,26 @@
+{
+  "name": "job-rag-search-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "ingest": "node src/lib/ingest.js",
+    "sync:drive": "node scripts/sync-drive.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "@xenova/transformers": "^2.17.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "gray-matter": "^4.0.3",
+    "vectra": "^0.9.0"
+  },
+  "devDependencies": {
+    "googleapis": "^144.0.0",
+    "nodemon": "^3.1.7"
+  }
+}

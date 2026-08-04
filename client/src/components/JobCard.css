@@ -1,0 +1,43 @@
+.job-card {
+  display: block;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  padding: var(--space-3);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.job-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+.job-card-title {
+  margin: 0 0 var(--space-1);
+}
+
+.job-card-meta {
+  font-size: 0.9rem;
+  margin: 0 0 var(--space-1);
+}
+
+.job-card-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  margin: var(--space-1) 0 0;
+}
+
+.job-card-tags li {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+}

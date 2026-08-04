@@ -1,0 +1,110 @@
+:root {
+  color-scheme: light;
+
+  /* Type */
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Same warm neutral paper + ink + clay-accent palette as the portfolio site. */
+  --color-bg: #faf8f4;
+  --color-surface: #ffffff;
+  --color-ink: #201d1a;
+  --color-ink-soft: #4a453f;
+  --color-muted: #756e64;
+  --color-border: #e2ddd3;
+  --color-border-strong: #c9c2b4;
+  --color-accent: #a1462d;
+  --color-accent-ink: #7c3521;
+  --color-error: #b3261e;
+
+  --content-width: 46rem;
+  --wide-width: 68rem;
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-6: 6rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-ink);
+  margin: 0 0 var(--space-2);
+}
+
+h1 { font-size: 2.25rem; font-weight: 500; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.15rem; }
+
+p {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink-soft);
+}
+
+a {
+  color: var(--color-accent-ink);
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+ul, ol {
+  padding-left: 1.2em;
+}
+
+button, input {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.container {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 var(--space-3) var(--space-6);
+}
+
+.container-wide {
+  max-width: var(--wide-width);
+  margin: 0 auto;
+  padding: 0 var(--space-3) var(--space-6);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-ink);
+  margin: 0 0 var(--space-1);
+}
+
+.search-error {
+  color: var(--color-error);
+}
+
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  h1 { font-size: 1.9rem; }
+}
