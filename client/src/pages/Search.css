@@ -2,6 +2,66 @@
   max-width: 38rem;
 }
 
+.access-gate {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  max-width: 32rem;
+}
+
+.access-gate label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  margin-bottom: 0.4rem;
+}
+
+.access-gate-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.access-gate-row input {
+  flex: 1;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.5rem;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.access-gate-row button {
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--color-ink);
+  color: var(--color-bg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.access-gate-toggle {
+  display: inline-block;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-bottom: var(--space-3);
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  cursor: pointer;
+}
+
+.access-gate-toggle:hover {
+  color: var(--color-accent-ink);
+}
+
 .search-form {
   display: flex;
   gap: var(--space-2);

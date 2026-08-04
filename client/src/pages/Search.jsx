@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { searchJobs } from "../api.js";
+import { searchJobs, getStoredAccessCode, setStoredAccessCode } from "../api.js";
 import SearchBar from "../components/SearchBar.jsx";
 import AnswerCard from "../components/AnswerCard.jsx";
 import SourceList from "../components/SourceList.jsx";
@@ -18,6 +18,16 @@ export default function Search() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const [accessCodeInput, setAccessCodeInput] = useState(getStoredAccessCode());
+  const [showAccessGate, setShowAccessGate] = useState(!getStoredAccessCode());
+
+  function handleUnlock(e) {
+    e.preventDefault();
+    setStoredAccessCode(accessCodeInput.trim());
+    setShowAccessGate(false);
+    setError(null);
+  }
+
   async function runSearch(q) {
     const trimmed = q.trim();
     if (!trimmed) return;
@@ -28,7 +38,12 @@ export default function Search() {
       const data = await searchJobs(trimmed);
       setResult(data);
     } catch (err) {
-      setError(err.message);
+      if (err.status === 401) {
+        setError("That access code isn't valid — enter the demo code to run a search.");
+        setShowAccessGate(true);
+      } else {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -52,6 +67,31 @@ export default function Search() {
         This searches a small vector index built locally from a handful of job-description
         markdown files, then asks Claude to answer using only what it retrieves.
       </p>
+
+      {showAccessGate ? (
+        <form onSubmit={handleUnlock} className="access-gate">
+          <label htmlFor="access-code">Demo access code</label>
+          <div className="access-gate-row">
+            <input
+              id="access-code"
+              type="password"
+              autoComplete="off"
+              value={accessCodeInput}
+              onChange={(e) => setAccessCodeInput(e.target.value)}
+              placeholder="Ask whoever shared this link with you"
+            />
+            <button type="submit">Unlock search</button>
+          </div>
+        </form>
+      ) : (
+        <button
+          type="button"
+          className="access-gate-toggle"
+          onClick={() => setShowAccessGate(true)}
+        >
+          Change access code
+        </button>
+      )}
 
       <form onSubmit={handleSubmit} className="search-form">
         <SearchBar value={query} onChange={setQuery} disabled={loading} />

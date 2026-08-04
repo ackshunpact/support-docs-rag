@@ -1,0 +1,26 @@
+# Render Blueprint: one web service that builds the React client, then runs
+# the Express server, which serves that build as static files AND the API
+# from the same process. One deploy, one URL, no CORS to configure.
+#
+# Usage: push this repo to GitHub, then in Render choose
+# "New +" -> "Blueprint" and point it at the repo. Render reads this file.
+#
+# Free tier note: the service sleeps after ~15 min idle and takes 30-60s to
+# wake (reloading the embedding model + rebuilding the vector index). For an
+# interview demo, open the URL yourself a couple of minutes early to warm it
+# up. Switch `plan` to `starter` if you'd rather it stay always-on.
+services:
+  - type: web
+    name: job-rag-search
+    runtime: node
+    plan: free
+    buildCommand: npm install --prefix server && npm install --prefix client && npm run build --prefix client
+    startCommand: npm start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DEMO_ACCESS_CODE
+        sync: false
+      - key: SEARCH_HOURLY_CAP
+        value: "60"

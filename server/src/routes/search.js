@@ -15,7 +15,44 @@ const searchLimiter = rateLimit({
   message: { error: 'Too many searches — please wait a bit before trying again.' },
 });
 
-router.post('/', searchLimiter, async (req, res) => {
+// Not real authentication — a shared passphrase you hand out (or type in
+// yourself right before a live demo) so a public link doesn't let random
+// visitors burn through your Claude quota. Set DEMO_ACCESS_CODE on the
+// server; the real Anthropic key never goes near the browser. If
+// DEMO_ACCESS_CODE isn't set, the gate is disabled (handy for local dev).
+function requireAccessCode(req, res, next) {
+  const required = process.env.DEMO_ACCESS_CODE;
+  if (!required) return next();
+
+  const provided = req.get('x-demo-access-code');
+  if (provided !== required) {
+    return res.status(401).json({ error: 'Missing or incorrect access code.' });
+  }
+  next();
+}
+
+// A second safety net, independent of who's asking: hard-cap total Claude
+// calls per hour across everyone, in case the access code ever leaks.
+const HOURLY_CAP = Number(process.env.SEARCH_HOURLY_CAP || 60);
+let windowStart = Date.now();
+let windowCount = 0;
+
+function underGlobalCap(req, res, next) {
+  const now = Date.now();
+  if (now - windowStart > 60 * 60 * 1000) {
+    windowStart = now;
+    windowCount = 0;
+  }
+  if (windowCount >= HOURLY_CAP) {
+    return res
+      .status(429)
+      .json({ error: 'This demo has hit its hourly usage cap — try again later.' });
+  }
+  windowCount += 1;
+  next();
+}
+
+router.post('/', searchLimiter, requireAccessCode, underGlobalCap, async (req, res) => {
   const { query } = req.body ?? {};
 
   if (!query || typeof query !== 'string' || !query.trim()) {

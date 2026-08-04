@@ -79,20 +79,55 @@ dev-time script — the deployed app never talks to Drive directly.
    npm run ingest
    ```
 
-## Deployment
+## Deployment (single service, for interview demos)
 
-- **Backend**: any Node host (Render, Railway, Fly.io). Set `ANTHROPIC_API_KEY`
-  and `CLIENT_ORIGIN` (the deployed frontend's URL) as environment variables.
-  The vector index and embedding model are rebuilt at boot from the committed
-  markdown files, so there's no persistent volume to manage.
-- **Frontend**: Vercel or Netlify, same as the main portfolio site. Set
-  `VITE_API_BASE_URL` to the deployed backend's URL.
-- Once deployed, add a project card to `portfolio-site/src/data/projects.js`
-  linking to the live demo and this repo.
+This app needs one thing a plain serverless deploy doesn't give you cleanly:
+a **long-running process**, because the vector index is built once in memory
+at boot rather than per-request. So the simplest setup is one persistent Node
+service — [`render.yaml`](render.yaml) sets this up as a Render "Blueprint":
+it builds the React app and has the same Express process serve both the
+static build and the `/api/*` routes. One URL, one dashboard, no CORS.
 
-## Notes
+1. Push this repo to GitHub.
+2. In Render: **New +** → **Blueprint** → point it at the repo (it reads
+   `render.yaml` automatically).
+3. Set the two secret env vars it asks for: `ANTHROPIC_API_KEY` and
+   `DEMO_ACCESS_CODE` (see below — pick your own passphrase, not your API
+   key).
+4. Deploy. Your demo is live at the `*.onrender.com` URL Render gives you.
 
-- `/api/search` is rate-limited (10 requests/minute/IP) since it's a public
-  demo making a paid Claude call per search.
-- The seed job descriptions (SIGMA, Northwind Health, Voltage Games, etc.) are
-  fictional, written for this demo.
+**Cold starts / cost**: `render.yaml` uses Render's **free** plan, which
+sleeps after ~15 minutes of no traffic. That's actually convenient for
+interview use — you're not paying for or maintaining anything between demos.
+The tradeoff is a ~30-60s wake-up (reloading the embedding model + rebuilding
+the index) on the first request after it's been asleep. **Open the URL
+yourself a couple of minutes before the interview starts** to warm it up, and
+it'll be snappy for the rest of the call. If you'd rather it never sleep,
+change `plan: free` to `plan: starter` in `render.yaml` (~$7/mo).
+
+Prefer two separate services instead (e.g. a static frontend on Vercel/Netlify
++ this backend elsewhere)? That still works — just don't run the client build
+step, set `CLIENT_ORIGIN` on the server to the frontend's URL, and
+`VITE_API_BASE_URL` on the frontend to the backend's URL.
+
+Once deployed, add a project card to `portfolio-site/src/data/projects.js`
+linking to the live demo and this repo.
+
+## Keeping the demo safe to leave public
+
+`/api/search` is the only endpoint that costs money (one Claude call per
+search), so it's the only one gated:
+
+- **Access code**: set `DEMO_ACCESS_CODE` on the server to a passphrase you
+  make up (never your real Anthropic key — that must never reach the
+  browser). The Search page has a small "unlock" field; whatever's typed
+  there is stored in that tab's `sessionStorage` and sent as a header. The
+  server checks it before calling Claude. This isn't real authentication —
+  it's just enough friction that a public link doesn't get scraped. Leave the
+  env var unset locally to skip the gate entirely.
+- **Per-IP rate limit**: 10 searches/minute/IP, regardless of access code.
+- **Global hourly cap**: `SEARCH_HOURLY_CAP` (default 60) hard-caps total
+  Claude calls per hour across everyone, as a backstop if the access code
+  ever leaks.
+- Browsing job descriptions (`/api/jobs`) is intentionally left open — it's
+  free and it's the point of the demo.
