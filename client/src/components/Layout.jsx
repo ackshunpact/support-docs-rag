@@ -3,7 +3,8 @@ import "./Layout.css";
 
 const NAV_ITEMS = [
   { to: "/", label: "Search", end: true },
-  { to: "/jobs", label: "Browse Jobs" },
+  { to: "/docs", label: "Browse Threads" },
+  { to: "/report", label: "Report" },
 ];
 
 export default function Layout() {
@@ -12,7 +13,7 @@ export default function Layout() {
       <header className="site-header">
         <div className="container-wide site-header-inner">
           <NavLink to="/" className="site-wordmark">
-            Job RAG Search
+            Support Docs RAG
           </NavLink>
           <nav aria-label="Primary">
             <ul className="site-nav">
@@ -40,9 +41,15 @@ export default function Layout() {
 
       <footer className="site-footer">
         <div className="container-wide site-footer-inner">
-          <p>A full-stack RAG / semantic-search demo over job-description markdown files.</p>
+          <p>
+            A full-stack RAG + reporting demo over real Server Fault Q&amp;A (CC BY-SA licensed).
+          </p>
           {/* TODO: point this at your actual repo once it's pushed to GitHub */}
-          <a href="https://github.com/ackshunpact/job-rag-search" target="_blank" rel="noreferrer">
+          <a
+            href="https://github.com/ackshunpact/support-docs-rag"
+            target="_blank"
+            rel="noreferrer"
+          >
             View source on GitHub
           </a>
         </div>

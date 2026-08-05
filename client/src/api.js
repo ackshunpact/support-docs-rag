@@ -3,7 +3,7 @@
 // — no env var needed in production. Local dev sets it to the API dev server.
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 
-const ACCESS_CODE_KEY = "jobRagAccessCode";
+const ACCESS_CODE_KEY = "supportDocsRagAccessCode";
 
 // Not real auth — just a passphrase held in this tab's sessionStorage so the
 // paid /api/search endpoint isn't wide open to anyone with the link. See
@@ -34,18 +34,26 @@ async function request(path, options = {}) {
   return data;
 }
 
-export function fetchJobs() {
-  return request("/api/jobs").then((d) => d.jobs);
+export function fetchDocs() {
+  return request("/api/docs").then((d) => d.docs);
 }
 
-export function fetchJob(id) {
-  return request(`/api/jobs/${id}`).then((d) => d.job);
+export function fetchDoc(id) {
+  return request(`/api/docs/${id}`).then((d) => d.doc);
 }
 
-export function searchJobs(query) {
+export function fetchReport() {
+  return request("/api/report");
+}
+
+// `history` is the prior turns of this conversation ([{ question, answer }]),
+// used server-side both to resolve follow-ups and to give Claude
+// conversational context. Only the last few turns are kept — see
+// MAX_HISTORY_TURNS in server/src/routes/search.js.
+export function searchDocs(query, history = []) {
   return request("/api/search", {
     method: "POST",
-    body: JSON.stringify({ query }),
+    body: JSON.stringify({ query, history }),
     headers: { "X-Demo-Access-Code": getStoredAccessCode() },
   });
 }

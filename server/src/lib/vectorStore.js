@@ -29,9 +29,8 @@ export async function rebuildIndex(chunks) {
     await index.insertItem({
       vector: chunk.vector,
       metadata: {
-        jobId: chunk.jobId,
+        docId: chunk.docId,
         title: chunk.title,
-        company: chunk.company,
         section: chunk.section,
         text: chunk.text,
       },

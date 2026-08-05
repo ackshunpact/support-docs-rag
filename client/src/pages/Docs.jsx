@@ -1,36 +1,37 @@
 import { useEffect, useState } from "react";
-import { fetchJobs } from "../api.js";
-import JobCard from "../components/JobCard.jsx";
-import "./Jobs.css";
+import { fetchDocs } from "../api.js";
+import DocCard from "../components/DocCard.jsx";
+import "./Docs.css";
 
-export default function Jobs() {
-  const [jobs, setJobs] = useState([]);
+export default function Docs() {
+  const [docs, setDocs] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchJobs()
-      .then(setJobs)
+    fetchDocs()
+      .then(setDocs)
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
 
   return (
-    <div className="container-wide jobs-page">
+    <div className="container-wide docs-page">
       <p className="eyebrow">Browse</p>
-      <h1>Job descriptions</h1>
+      <h1>Server Fault threads</h1>
       {!loading && !error ? (
         <p>
-          {jobs.length} indexed job description{jobs.length === 1 ? "" : "s"}.
+          {docs.length} indexed question{docs.length === 1 ? "" : "s"}, each with its accepted
+          answer.
         </p>
       ) : null}
 
       {loading ? <p>Loading…</p> : null}
       {error ? <p className="search-error">{error}</p> : null}
 
-      <div className="job-grid">
-        {jobs.map((job) => (
-          <JobCard key={job.id} job={job} />
+      <div className="doc-grid">
+        {docs.map((doc) => (
+          <DocCard key={doc.id} doc={doc} />
         ))}
       </div>
     </div>

@@ -12,3 +12,16 @@
   margin: 0;
   white-space: pre-wrap;
 }
+
+.citation-link {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  text-decoration: none;
+  padding: 0 0.1em;
+}
+
+.citation-link:hover {
+  text-decoration: underline;
+}

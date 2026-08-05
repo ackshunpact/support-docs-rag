@@ -5,11 +5,11 @@ export default function SearchBar({ value, onChange, disabled }) {
     <input
       type="text"
       className="search-bar"
-      placeholder='Try "what kind of company is SIGMA?"'
+      placeholder='Try "how do I check if a port is open?"'
       value={value}
       onChange={(e) => onChange(e.target.value)}
       disabled={disabled}
-      aria-label="Search job descriptions"
+      aria-label="Search Server Fault threads"
     />
   );
 }

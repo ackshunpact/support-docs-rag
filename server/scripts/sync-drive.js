@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Dev-time only: pull job-description markdown files from a Google Drive
-// folder into server/data/jobs/. Not used by the deployed app at runtime —
-// this demonstrates the Drive integration without adding a live OAuth
-// dependency to the public demo.
+// Dev-time only: pull markdown files (or Google Docs exported to markdown)
+// from a Google Drive folder into server/data/docs/ — useful if you want to
+// mix in your own curated docs alongside the fetched Server Fault set. Not
+// used by the deployed app at runtime — this demonstrates the Drive
+// integration without adding a live OAuth dependency to the public demo.
 //
 // Setup:
 //   1. In Google Cloud Console, create a service account and enable the
@@ -23,9 +24,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { google } from 'googleapis';
+import { stripHiddenUnicode } from '../src/lib/sanitizeText.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const JOBS_DIR = path.join(__dirname, '..', 'data', 'jobs');
+const DOCS_DIR = path.join(__dirname, '..', 'data', 'docs');
 
 const MARKDOWN_MIME = 'text/markdown';
 const GOOGLE_DOC_MIME = 'application/vnd.google-apps.document';
@@ -53,7 +55,7 @@ function slugify(name) {
 
 // Google Docs get exported to markdown on the fly; plain .md/.txt files in
 // the folder are downloaded as-is. This lets a non-technical editor write a
-// job description as a normal Google Doc instead of hand-writing markdown.
+// doc as a normal Google Doc instead of hand-writing markdown.
 async function downloadFile(drive, file) {
   if (file.mimeType === GOOGLE_DOC_MIME) {
     const res = await drive.files.export(
@@ -87,11 +89,11 @@ async function main() {
     return;
   }
 
-  fs.mkdirSync(JOBS_DIR, { recursive: true });
+  fs.mkdirSync(DOCS_DIR, { recursive: true });
 
   for (const file of files) {
-    const content = await downloadFile(drive, file);
-    const outPath = path.join(JOBS_DIR, `${slugify(file.name)}.md`);
+    const content = stripHiddenUnicode(await downloadFile(drive, file));
+    const outPath = path.join(DOCS_DIR, `${slugify(file.name)}.md`);
     fs.writeFileSync(outPath, content, 'utf-8');
     console.log(`[sync-drive] Wrote ${outPath} (from "${file.name}")`);
   }

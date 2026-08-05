@@ -1,20 +1,24 @@
 import { useState } from "react";
-import { searchJobs, getStoredAccessCode, setStoredAccessCode } from "../api.js";
+import { Link } from "react-router-dom";
+import { searchDocs, getStoredAccessCode, setStoredAccessCode } from "../api.js";
 import SearchBar from "../components/SearchBar.jsx";
 import AnswerCard from "../components/AnswerCard.jsx";
 import SourceList from "../components/SourceList.jsx";
 import "./Search.css";
 
 const EXAMPLE_QUERIES = [
-  "What kind of company is SIGMA?",
-  "Which roles are fully remote?",
-  "Is there anything in healthcare?",
-  "Which job involves the most regulatory compliance?",
+  "How do I check if a port is open on a Linux server?",
+  "What's the difference between rsync and cp for copying directories?",
+  "How do I automatically add a new host to known_hosts?",
+  "How can I check my Apache configuration for errors?",
 ];
 
 export default function Search() {
   const [query, setQuery] = useState("");
-  const [result, setResult] = useState(null);
+  // Each turn: { id, question, answer, sources }. Sent back to the server
+  // (as plain question/answer pairs) so follow-ups keep context — see
+  // server/src/routes/search.js.
+  const [turns, setTurns] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -33,10 +37,19 @@ export default function Search() {
     if (!trimmed) return;
     setLoading(true);
     setError(null);
-    setResult(null);
     try {
-      const data = await searchJobs(trimmed);
-      setResult(data);
+      const history = turns.map((t) => ({ question: t.question, answer: t.answer }));
+      const data = await searchDocs(trimmed, history);
+      setTurns((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          question: trimmed,
+          answer: data.answer,
+          sources: data.sources,
+        },
+      ]);
+      setQuery("");
     } catch (err) {
       if (err.status === 401) {
         setError("That access code isn't valid — enter the demo code to run a search.");
@@ -59,13 +72,21 @@ export default function Search() {
     runSearch(example);
   }
 
+  function handleClearConversation() {
+    setTurns([]);
+    setError(null);
+  }
+
   return (
     <div className="container search-page">
       <p className="eyebrow">Semantic search</p>
-      <h1>Ask about the job descriptions</h1>
+      <h1>Ask about real Server Fault threads</h1>
       <p className="search-intro">
-        This searches a small vector index built locally from a handful of job-description
-        markdown files, then asks Claude to answer using only what it retrieves.
+        This searches a small vector index built locally from 60 real, top-voted Server Fault
+        Q&amp;A threads (CC BY-SA licensed), then asks Claude to answer using only what it
+        retrieves. Follow-up questions ("what about the Windows version?") keep the
+        conversation's context. Curious which topics get lots of traffic but never get a good
+        answer? See the <Link to="/report">Report</Link> page.
       </p>
 
       {showAccessGate ? (
@@ -112,10 +133,18 @@ export default function Search() {
 
       {error ? <p className="search-error">{error}</p> : null}
 
-      {result ? (
-        <div className="search-results">
-          <AnswerCard answer={result.answer} />
-          <SourceList sources={result.sources} />
+      {turns.length ? (
+        <div className="conversation">
+          <button type="button" className="clear-conversation" onClick={handleClearConversation}>
+            Clear conversation
+          </button>
+          {turns.map((turn) => (
+            <div key={turn.id} className="conversation-turn">
+              <p className="conversation-question">You asked: “{turn.question}”</p>
+              <AnswerCard answer={turn.answer} idPrefix={`turn-${turn.id}`} />
+              <SourceList sources={turn.sources} idPrefix={`turn-${turn.id}`} />
+            </div>
+          ))}
         </div>
       ) : null}
     </div>

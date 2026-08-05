@@ -1,34 +1,33 @@
-// Ingestion pipeline: parse the seed markdown files, chunk each job by its
+// Ingestion pipeline: parse the seed markdown files, chunk each doc by its
 // ## sections, embed every chunk locally, and (re)build the vector index.
 // Runs once at server startup, and can also be run standalone via
 // `npm run ingest`.
-import { parseJobs } from './parseJobs.js';
+import { parseDocs } from './parseDocs.js';
 import { embedBatch } from './embeddings.js';
 import { rebuildIndex } from './vectorStore.js';
 
-let cachedJobs = [];
+let cachedDocs = [];
 
-/** All parsed jobs from the last ingestion run, most recent metadata + markdown. */
-export function getJobs() {
-  return cachedJobs;
+/** All parsed docs from the last ingestion run, most recent metadata + markdown. */
+export function getDocs() {
+  return cachedDocs;
 }
 
-export function getJobById(id) {
-  return cachedJobs.find((job) => job.id === id);
+export function getDocById(id) {
+  return cachedDocs.find((doc) => doc.id === id);
 }
 
 export async function runIngestion({ verbose = true } = {}) {
-  const jobs = parseJobs();
-  cachedJobs = jobs;
+  const docs = parseDocs();
+  cachedDocs = docs;
 
   const chunkInputs = [];
-  for (const job of jobs) {
-    for (const section of job.sections) {
+  for (const doc of docs) {
+    for (const section of doc.sections) {
       if (!section.text) continue;
       chunkInputs.push({
-        jobId: job.id,
-        title: job.title,
-        company: job.company,
+        docId: doc.id,
+        title: doc.title,
         section: section.heading,
         text: section.text,
       });
@@ -37,12 +36,12 @@ export async function runIngestion({ verbose = true } = {}) {
 
   if (verbose) {
     console.log(
-      `[ingest] Parsed ${jobs.length} job(s) into ${chunkInputs.length} chunk(s). Embedding locally...`
+      `[ingest] Parsed ${docs.length} doc(s) into ${chunkInputs.length} chunk(s). Embedding locally...`
     );
   }
 
-  // Prefix each chunk with its section heading so short sections (e.g. a
-  // one-line "Overview") still carry some context into the embedding.
+  // Prefix each chunk with its section heading so short sections still
+  // carry some context into the embedding.
   const texts = chunkInputs.map((c) => `${c.section}: ${c.text}`);
   const vectors = await embedBatch(texts);
   const chunks = chunkInputs.map((c, i) => ({ ...c, vector: vectors[i] }));
@@ -50,10 +49,10 @@ export async function runIngestion({ verbose = true } = {}) {
   await rebuildIndex(chunks);
 
   if (verbose) {
-    console.log(`[ingest] Indexed ${chunks.length} chunk(s) from ${jobs.length} job(s).`);
+    console.log(`[ingest] Indexed ${chunks.length} chunk(s) from ${docs.length} doc(s).`);
   }
 
-  return { jobs, chunkCount: chunks.length };
+  return { docs, chunkCount: chunks.length };
 }
 
 // Allow `node src/lib/ingest.js` (or `npm run ingest`) to run this standalone.

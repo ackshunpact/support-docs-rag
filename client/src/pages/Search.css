@@ -107,6 +107,41 @@
   color: var(--color-accent-ink);
 }
 
-.search-results {
+.conversation {
   margin-top: var(--space-3);
+}
+
+.clear-conversation {
+  display: block;
+  margin: 0 0 var(--space-3) auto;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  cursor: pointer;
+}
+
+.clear-conversation:hover {
+  color: var(--color-accent-ink);
+}
+
+.conversation-turn {
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.conversation-turn:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.conversation-question {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  margin-bottom: var(--space-2);
 }

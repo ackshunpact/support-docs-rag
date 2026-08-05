@@ -52,30 +52,61 @@ function underGlobalCap(req, res, next) {
   next();
 }
 
+// Below this cosine-similarity score, a retrieved chunk is treated as noise
+// rather than a real match, so an off-topic question gets an honest "not in
+// this corpus" instead of a forced answer. Calibrated against this corpus:
+// unrelated queries (e.g. "capital of France") topped out around 0.19, and
+// genuinely relevant ones started around 0.42+. Re-tune if the corpus
+// changes shape a lot.
+const RELEVANCE_THRESHOLD = Number(process.env.SEARCH_RELEVANCE_THRESHOLD || 0.3);
+
+// How much prior conversation to carry forward — bounds both the token cost
+// of long conversations and abuse via an artificially huge history payload.
+const MAX_HISTORY_TURNS = 4;
+const MAX_HISTORY_CHARS = 500;
+
+function sanitizeHistory(rawHistory) {
+  if (!Array.isArray(rawHistory)) return [];
+  return rawHistory
+    .filter((t) => t && typeof t.question === 'string' && typeof t.answer === 'string')
+    .slice(-MAX_HISTORY_TURNS)
+    .map((t) => ({
+      question: t.question.slice(0, MAX_HISTORY_CHARS),
+      answer: t.answer.slice(0, MAX_HISTORY_CHARS),
+    }));
+}
+
 router.post('/', searchLimiter, requireAccessCode, underGlobalCap, async (req, res) => {
   const { query } = req.body ?? {};
+  const history = sanitizeHistory(req.body?.history);
 
   if (!query || typeof query !== 'string' || !query.trim()) {
     return res.status(400).json({ error: 'Missing "query" in request body.' });
   }
 
   try {
-    const vector = await embedText(query);
-    const chunks = await queryIndex(vector, 5);
+    // Fold the previous question into the retrieval query so a short
+    // follow-up ("what about the Windows version?") still retrieves chunks
+    // about the right thread, not just any chunk that happens to match.
+    const previousQuestion = history.length ? history[history.length - 1].question : '';
+    const retrievalQuery = previousQuestion ? `${previousQuestion} ${query}` : query;
+
+    const vector = await embedText(retrievalQuery);
+    const rawChunks = await queryIndex(vector, 5);
+    const chunks = rawChunks.filter((c) => c.score >= RELEVANCE_THRESHOLD);
 
     if (chunks.length === 0) {
       return res.json({
-        answer: "I couldn't find anything relevant to that in the job descriptions.",
+        answer: "I couldn't find anything relevant to that in these Server Fault threads.",
         sources: [],
       });
     }
 
-    const answer = await generateAnswer(query, chunks);
+    const answer = await generateAnswer(query, chunks, history);
 
     const sources = chunks.map((c) => ({
-      jobId: c.jobId,
+      docId: c.docId,
       title: c.title,
-      company: c.company,
       section: c.section,
       snippet: c.text.length > 220 ? `${c.text.slice(0, 220)}…` : c.text,
       score: c.score,

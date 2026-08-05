@@ -1,4 +1,4 @@
-.job-card {
+.doc-card {
   display: block;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -9,20 +9,20 @@
   transition: border-color 0.15s ease;
 }
 
-.job-card:hover {
+.doc-card:hover {
   border-color: var(--color-border-strong);
 }
 
-.job-card-title {
+.doc-card-title {
   margin: 0 0 var(--space-1);
 }
 
-.job-card-meta {
+.doc-card-meta {
   font-size: 0.9rem;
   margin: 0 0 var(--space-1);
 }
 
-.job-card-tags {
+.doc-card-tags {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
@@ -31,7 +31,7 @@
   margin: var(--space-1) 0 0;
 }
 
-.job-card-tags li {
+.doc-card-tags li {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   text-transform: uppercase;

@@ -4,8 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
-import jobsRouter from './routes/jobs.js';
+import docsRouter from './routes/docs.js';
 import searchRouter from './routes/search.js';
+import reportRouter from './routes/report.js';
 import { runIngestion } from './lib/ingest.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,17 +24,18 @@ const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
 const CLIENT_DIST = path.join(__dirname, '..', '..', 'client', 'dist');
 
 async function main() {
-  console.log('[server] Running ingestion (parsing + embedding job descriptions)...');
-  const { jobs, chunkCount } = await runIngestion();
-  console.log(`[server] Ready: ${jobs.length} job(s), ${chunkCount} indexed chunk(s).`);
+  console.log('[server] Running ingestion (parsing + embedding Server Fault threads)...');
+  const { docs, chunkCount } = await runIngestion();
+  console.log(`[server] Ready: ${docs.length} doc(s), ${chunkCount} indexed chunk(s).`);
 
   const app = express();
   app.use(cors({ origin: CLIENT_ORIGINS }));
   app.use(express.json());
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
-  app.use('/api/jobs', jobsRouter);
+  app.use('/api/docs', docsRouter);
   app.use('/api/search', searchRouter);
+  app.use('/api/report', reportRouter);
 
   if (fs.existsSync(CLIENT_DIST)) {
     app.use(express.static(CLIENT_DIST));

@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
 import Search from "./pages/Search.jsx";
-import Jobs from "./pages/Jobs.jsx";
-import JobDetail from "./pages/JobDetail.jsx";
+import Docs from "./pages/Docs.jsx";
+import DocDetail from "./pages/DocDetail.jsx";
+import Report from "./pages/Report.jsx";
 
 export default function App() {
   return (
@@ -10,8 +11,9 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Search />} />
-          <Route path="/jobs" element={<Jobs />} />
-          <Route path="/jobs/:id" element={<JobDetail />} />
+          <Route path="/docs" element={<Docs />} />
+          <Route path="/docs/:id" element={<DocDetail />} />
+          <Route path="/report" element={<Report />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -11,10 +11,10 @@
 # up. Switch `plan` to `starter` if you'd rather it stay always-on.
 services:
   - type: web
-    name: job-rag-search
+    name: support-docs-rag
     runtime: node
     plan: free
-    buildCommand: npm install --prefix server && npm install --prefix client && npm run build --prefix client
+    buildCommand: npm install --prefix server && npm run fetch:serverfault --prefix server && npm install --prefix client && npm run build --prefix client
     startCommand: npm start --prefix server
     healthCheckPath: /api/health
     envVars:
