@@ -1,57 +1,108 @@
-.source-list ul {
+.source-list {
+  margin-top: var(--space-2);
+}
+
+.source-chips {
   list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   padding: 0;
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
 }
 
-.source-item {
-  display: flex;
-  gap: 0.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.6rem;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface);
+.source-chip-item {
   scroll-margin-top: var(--space-3);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-/* Briefly highlighted when a citation link jumps here. */
-.source-item:target {
-  border-color: var(--color-accent);
-  background: #fdf1ec;
-}
-
-.source-number {
+.source-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: var(--color-muted);
-  flex-shrink: 0;
-}
-
-.source-body {
-  min-width: 0;
-}
-
-.source-title {
-  font-weight: 600;
+  color: var(--color-accent-ink);
   text-decoration: none;
 }
 
-.source-section {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-muted);
-  margin: 0.25rem 0;
+.source-chip:hover,
+.source-chip:focus-visible {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+  outline: none;
 }
 
-.source-snippet {
-  font-size: 0.92rem;
-  color: var(--color-ink-soft);
-  margin: 0;
+/* Briefly highlighted when a citation link in the answer text jumps here. */
+.source-chip-item:target .source-chip {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+.source-chip-tooltip {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: max-content;
+  max-width: 18rem;
+  background: var(--color-ink);
+  color: var(--color-bg);
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: left;
+  font-weight: 400;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+  z-index: 20;
+}
+
+.source-chip-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--color-ink);
+}
+
+.source-chip-tooltip strong {
+  color: var(--color-bg);
+  font-weight: 600;
+}
+
+.source-chip-tooltip-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.75;
+}
+
+.source-chip-tooltip-snippet {
+  opacity: 0.9;
+}
+
+.source-chip:hover .source-chip-tooltip,
+.source-chip:focus-visible .source-chip-tooltip {
+  opacity: 1;
+  visibility: visible;
 }

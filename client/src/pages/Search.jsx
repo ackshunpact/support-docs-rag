@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { searchDocs, getStoredAccessCode, setStoredAccessCode } from "../api.js";
 import SearchBar from "../components/SearchBar.jsx";
@@ -24,6 +24,17 @@ export default function Search() {
 
   const [accessCodeInput, setAccessCodeInput] = useState(getStoredAccessCode());
   const [showAccessGate, setShowAccessGate] = useState(!getStoredAccessCode());
+
+  // Scroll the results area into view as soon as a search starts — without
+  // this, submitting a search from the top of the page (where the form and
+  // example chips already fill the screen) gives no visible sign anything
+  // happened until the reader manually scrolls down.
+  const resultsRef = useRef(null);
+  useEffect(() => {
+    if (loading) {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [loading]);
 
   function handleUnlock(e) {
     e.preventDefault();
@@ -131,22 +142,26 @@ export default function Search() {
         ))}
       </ul>
 
-      {error ? <p className="search-error">{error}</p> : null}
+      <div ref={resultsRef}>
+        {error ? <p className="search-error">{error}</p> : null}
 
-      {turns.length ? (
-        <div className="conversation">
-          <button type="button" className="clear-conversation" onClick={handleClearConversation}>
-            Clear conversation
-          </button>
-          {turns.map((turn) => (
-            <div key={turn.id} className="conversation-turn">
-              <p className="conversation-question">You asked: “{turn.question}”</p>
-              <AnswerCard answer={turn.answer} idPrefix={`turn-${turn.id}`} />
-              <SourceList sources={turn.sources} idPrefix={`turn-${turn.id}`} />
-            </div>
-          ))}
-        </div>
-      ) : null}
+        {loading ? <p className="search-pending">Searching the corpus and asking Claude…</p> : null}
+
+        {turns.length ? (
+          <div className="conversation">
+            <button type="button" className="clear-conversation" onClick={handleClearConversation}>
+              Clear conversation
+            </button>
+            {turns.map((turn) => (
+              <div key={turn.id} className="conversation-turn">
+                <p className="conversation-question">You asked: “{turn.question}”</p>
+                <AnswerCard answer={turn.answer} idPrefix={`turn-${turn.id}`} />
+                <SourceList sources={turn.sources} idPrefix={`turn-${turn.id}`} />
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
