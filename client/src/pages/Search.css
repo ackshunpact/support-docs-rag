@@ -107,6 +107,18 @@
   color: var(--color-accent-ink);
 }
 
+.search-pending {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  animation: search-pending-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes search-pending-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
 .conversation {
   margin-top: var(--space-3);
 }
